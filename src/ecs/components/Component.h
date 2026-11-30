@@ -4,6 +4,7 @@
 
 #ifndef ROOMENGINE_COMPONENT_H
 #define ROOMENGINE_COMPONENT_H
+#include "utils/ProtoAlias.h"
 #include "utils/Vector3D.h"
 
 struct Transform {
@@ -26,9 +27,6 @@ struct Player {
     float damage{};
 };
 
-struct Enemy {
-};
-
 struct Health {
     float health{};
     float healAmount{};
@@ -41,6 +39,15 @@ struct Sword {
 
 struct Animations {
     std::unordered_map<std::string, std::string> animations;
+};
+
+using ListItem = std::variant<
+    Dungeon
+>;
+
+struct List {
+    std::vector<ListItem> components;
+    int selectedIndex{};
 };
 
 #endif //ROOMENGINE_COMPONENT_H

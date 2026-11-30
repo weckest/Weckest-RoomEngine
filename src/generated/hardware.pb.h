@@ -24,7 +24,7 @@ typedef struct _ModuleSetup {
 } ModuleSetup;
 
 typedef struct _ModuleSetupRequest {
-    char dummy_field;
+    pb_callback_t mac_address;
 } ModuleSetupRequest;
 
 typedef struct _ButtonPressed {
@@ -80,7 +80,7 @@ extern "C" {
 #define InputMessage_init_default                {0, 0, {ButtonPressed_init_default}}
 #define PinMapping_init_default                  {0, 0}
 #define ModuleSetup_init_default                 {0, {PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default}, 0, {PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default, PinMapping_init_default}}
-#define ModuleSetupRequest_init_default          {0}
+#define ModuleSetupRequest_init_default          {{{NULL}, NULL}}
 #define ButtonPressed_init_default               {0}
 #define ButtonReleased_init_default              {0}
 #define SetLed_init_default                      {0, 0}
@@ -90,7 +90,7 @@ extern "C" {
 #define InputMessage_init_zero                   {0, 0, {ButtonPressed_init_zero}}
 #define PinMapping_init_zero                     {0, 0}
 #define ModuleSetup_init_zero                    {0, {PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero}, 0, {PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero, PinMapping_init_zero}}
-#define ModuleSetupRequest_init_zero             {0}
+#define ModuleSetupRequest_init_zero             {{{NULL}, NULL}}
 #define ButtonPressed_init_zero                  {0}
 #define ButtonReleased_init_zero                 {0}
 #define SetLed_init_zero                         {0, 0}
@@ -102,6 +102,7 @@ extern "C" {
 #define PinMapping_id_tag                        2
 #define ModuleSetup_input_map_tag                1
 #define ModuleSetup_output_map_tag               2
+#define ModuleSetupRequest_mac_address_tag       1
 #define InputMessage_inputId_tag                 1
 #define InputMessage_button_pressed_tag          2
 #define InputMessage_button_released_tag         3
@@ -157,8 +158,8 @@ X(a, STATIC,   REPEATED, MESSAGE,  output_map,        2)
 #define ModuleSetup_output_map_MSGTYPE PinMapping
 
 #define ModuleSetupRequest_FIELDLIST(X, a) \
-
-#define ModuleSetupRequest_CALLBACK NULL
+X(a, CALLBACK, SINGULAR, STRING,   mac_address,       1)
+#define ModuleSetupRequest_CALLBACK pb_default_field_callback
 #define ModuleSetupRequest_DEFAULT NULL
 
 #define ButtonPressed_FIELDLIST(X, a) \
@@ -211,14 +212,14 @@ extern const pb_msgdesc_t HeartbeatAck_msg;
 #define HeartbeatAck_fields &HeartbeatAck_msg
 
 /* Maximum encoded size of messages (where known) */
+/* ModuleMessage_size depends on runtime parameters */
+/* ModuleSetupRequest_size depends on runtime parameters */
 #define ButtonPressed_size                       0
 #define ButtonReleased_size                      0
-#define HARDWARE_PB_H_MAX_SIZE                   ModuleMessage_size
+#define HARDWARE_PB_H_MAX_SIZE                   ModuleSetup_size
 #define HeartbeatAck_size                        0
 #define Heartbeat_size                           0
 #define InputMessage_size                        13
-#define ModuleMessage_size                       805
-#define ModuleSetupRequest_size                  0
 #define ModuleSetup_size                         768
 #define PinMapping_size                          22
 #define SetLed_size                              13

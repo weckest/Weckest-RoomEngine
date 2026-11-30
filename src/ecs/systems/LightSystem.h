@@ -15,8 +15,8 @@ class LightSystem {
 public:
     void update(std::vector<std::unique_ptr<Entity>>& entities) {
         for (auto& e : entities) {
-            if (e->hasComponent<Module>() && e->hasComponent<Hardware>()) {
-                auto& module = e->getComponent<Module>();
+            if (e->hasComponent<ModuleComponent>() && e->hasComponent<Hardware>()) {
+                auto& module = e->getComponent<ModuleComponent>();
                 auto& hardware = e->getComponent<Hardware>();
 
                 module.time++;

@@ -15,9 +15,9 @@ RoomEventSystem::RoomEventSystem(World &world) {
 
             const auto& input = static_cast<const ActionEvent&>(e);
 
-            for (auto roomEvent : world.getRoomEventManager().getRoomEvents()) {
+            for (auto& roomEvent : world.getRoomEventManager().getRoomEvents()) {
                 if (roomEvent.ready()) {
-                    // std::cout << "Adding action: " << input.action->actionType << std::endl;
+                    // std::cout << "Adding action: " << input.action->name() << std::endl;
                     roomEvent.add_actions()->CopyFrom(*input.action);
                 }
             }
@@ -30,7 +30,6 @@ void RoomEventSystem::update(World &world, float dt) {
         if (!roomEvent.ready()) continue;
 
         std::vector<bool> flags;
-
         for (auto& requirement : roomEvent.requirements()) {
             bool found = false;
             for (auto action : roomEvent.actions()) {
@@ -122,7 +121,7 @@ void RoomEventSystem::update(World &world, float dt) {
             for (auto& output : roomEvent.outputs()) {
                 //THIS SHOULD BE UPDATED IN THE FUTURE TO USE AN ACTUAL DEVICE ID OR HAVE A SEPARATE WAY OF ADDING THESE EVENTS
                 Action action;
-                action.set_name(output.value());
+                action.set_name(output.name());
                 world.getEventManager().emit(ActionEvent{&action});
             }
         }

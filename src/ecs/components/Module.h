@@ -8,7 +8,7 @@
 #include "Data.h"
 #include "network/TCPConnection.h"
 
-struct Module {
+struct ModuleComponent {
     std::string deviceId{};
     TcpConnection* tcpConnection;
     int time{};

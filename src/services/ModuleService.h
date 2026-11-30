@@ -26,15 +26,13 @@ public:
 
     void OnModuleConnected(const ModuleMessage& message, int clientSocket);
 
-
+    void SendModuleSetup(const std::string& deviceId, int clientSocket);
 private:
     void HandleHeartbeat(
         const ModuleMessage& message,
         int clientSocket,
         TcpConnection& connection
     );
-
-    void SendModuleSetup(const std::string& deviceId, int clientSocket);
 
 
     IModuleSender& sender;

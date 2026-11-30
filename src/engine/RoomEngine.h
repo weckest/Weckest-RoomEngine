@@ -21,6 +21,10 @@ public:
         return world;
     }
 
+    TcpServer& getTcpServer() {
+        return tcpServer;
+    }
+
 private:
 
     TcpServer tcpServer;

@@ -22,9 +22,11 @@
 #include "systems/ColorSystem.h"
 #include "systems/CombatSystem.h"
 #include "systems/ContextSystem.h"
+#include "systems/DungeonSystem.h"
 #include "systems/EnemySystem.h"
 #include "systems/HealthSystem.h"
 #include "systems/LightSystem.h"
+#include "systems/ListSystem.h"
 #include "systems/MovementSystem.h"
 #include "systems/RenderSystem.h"
 #include "systems/RoomEventCooldownSystem.h"
@@ -68,13 +70,15 @@ class World {
     BlockSystem blockSystem{*this};
     EnemySystem enemySystem{*this};
     TestSystem testSystem{*this};
+    ListSystem listSystem{*this};
+    DungeonSystem dungeonSystem{*this};
 
 public:
     World(TcpServer& tcpServer);
     ~World();
 
     void Update(float dt) {
-        lightSystem.update(entities);
+        // lightSystem.update(entities);
         roomEventCooldownSystem.update(*this, dt);
         roomEventSystem.update(*this, dt);
 
@@ -177,10 +181,14 @@ public:
         return systemManager;
     }
 
+    weckest::game::GameService::Stub& getGameService() {
+        return *gameService;
+    }
+
 private:
-    void setupMenuInputs(Module &module);
-    void setupBattleAttackInputs(Module &module);
-    void setupBattleHealInputs(Module &module);
+    void setupMenuInputs(ModuleComponent &module);
+    void setupBattleAttackInputs(ModuleComponent &module);
+    void setupBattleHealInputs(ModuleComponent &module);
 };
 
 

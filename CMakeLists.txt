@@ -220,6 +220,8 @@ add_executable(RoomEngine
 		src/ecs/systems/EnemySystem.cpp
 		src/services/RoomEngineService.cpp
 		src/ecs/systems/TestSystem.cpp
+		src/ecs/systems/ListSystem.cpp
+		src/ecs/systems/DungeonSystem.cpp
 )
 
 add_dependencies(RoomEngine generate_proto)

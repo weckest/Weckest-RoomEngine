@@ -23,14 +23,14 @@ class RoomEventManager {
 public:
     RoomEventManager(World& world) : world(world) {};
 
-    void addRoomEvent(
-        std::string name,
-        std::vector<Action> requirements,
-        std::vector<System> operations,
-        std::vector<Output> outputActions,
-        float cooldown = 0.0f,
-        std::vector<Parameter> parameters = {}
-        );
+    // void addRoomEvent(
+    //     std::string name,
+    //     std::vector<Action> requirements,
+    //     std::vector<System> operations,
+    //     std::vector<Output> outputActions,
+    //     float cooldown = 0.0f,
+    //     std::vector<Parameter> parameters = {}
+    //     );
 
     RoomEvent* addRoomEvent(std::string name);
 

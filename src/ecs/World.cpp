@@ -28,6 +28,22 @@ World::World(TcpServer &tcpServer) : tcpServer(tcpServer) {
 
     for (auto e : roomEvents.events()) {
         roomEventManager.addRoomEvent(&e);
+        for (auto r : e.requirements()) {
+            std::cout << " " << r.name() << std::endl;
+        }
+    }
+
+    weckest::game::InputActionContexts inputActionContexts;
+
+    grpc::ClientContext context2;
+    status = gameService->GetInputActionContexts(&context2, {}, &inputActionContexts);
+    if (status.ok()) {
+        for (auto ia : inputActionContexts.contexts()) {
+            actionManager.addActionContext(&ia);
+        }
+        actionManager.switchCurrentContext("menu");
+    } else {
+        std::cout << "Failed to get input action contexts: " << status.error_message() << std::endl;
     }
 }
 
@@ -39,13 +55,20 @@ World::~World() {
 void World::createModule(TcpConnection &connection, std::string deviceId) {
 
     for (auto& e : entities) {
-        if (e->hasComponent<Module>()) {
-            auto& module = e->getComponent<Module>();
+        if (e->hasComponent<ModuleComponent>()) {
+            auto& module = e->getComponent<ModuleComponent>();
             if (module.deviceId == deviceId) {
                 return;
             }
         }
     }
+
+    grpc::ClientContext context;
+    weckest::game::Module moduleMessage;
+    moduleMessage.set_deviceid(deviceId);
+    moduleManager.addClientSocket(deviceId, connection.GetSocket());
+    Empty empty;
+    gameService->RegisterModule(&context, moduleMessage, &empty);
 
     auto& e = createEntity();
 
@@ -71,9 +94,30 @@ void World::createModule(TcpConnection &connection, std::string deviceId) {
     //Player
     auto& p = createEntity();
 
-    auto& module = p.addComponent<Module>(deviceId, &connection);
+    auto& module = p.addComponent<ModuleComponent>(deviceId, &connection);
     auto& hardware = p.addComponent<Hardware>();
     hardware.lights.push_back({1, false});
+
+    auto& list = p.addComponent<List>();
+    Dungeon dungeon{};
+    Enemy enemy1{};
+    enemy1.set_name("Billy");
+    dungeon.set_name("Dungeon 1");
+    dungeon.mutable_enemy()->set_name(enemy1.name());
+    Dungeon dungeon2{};
+    Enemy enemy2{};
+    enemy2.set_name("Steve");
+    dungeon2.set_name("Dungeon 2");
+    dungeon2.mutable_enemy()->set_name(enemy2.name());
+    Dungeon dungeon3{};
+    Enemy enemy3{};
+    enemy3.set_name("Guy");
+    dungeon3.set_name("Dungeon 3");
+    dungeon3.mutable_enemy()->set_name(enemy3.name());
+    list.components.push_back(dungeon);
+    list.components.push_back(dungeon2);
+    list.components.push_back(dungeon3);
+    list.selectedIndex = 1;
 
     this->setPlayer(&p);
 
@@ -91,20 +135,20 @@ void World::createModule(TcpConnection &connection, std::string deviceId) {
     std::cout << "Creating input action" << std::endl;
     //on/off
     //Select
-    moduleManager.addInput(module.deviceId, 18, 1);
-    //Bottom
-    // moduleManager.addInput(module.deviceId, 4, 2);
-
-    //movement (Diamond)
-    //up
-    moduleManager.addInput(module.deviceId, 26, 3);
-    //Down
-    moduleManager.addInput(module.deviceId, 12, 4);
-    //Left
-    moduleManager.addInput(module.deviceId, 27, 5);
-    //Right
-    moduleManager.addInput(module.deviceId, 14, 6);
-
+    // moduleManager.addInput(module.deviceId, 18, 1);
+    // //Bottom
+    // // moduleManager.addInput(module.deviceId, 4, 2);
+    //
+    // //movement (Diamond)
+    // //up
+    // moduleManager.addInput(module.deviceId, 26, 3);
+    // //Down
+    // moduleManager.addInput(module.deviceId, 12, 4);
+    // //Left
+    // moduleManager.addInput(module.deviceId, 27, 5);
+    // //Right
+    // moduleManager.addInput(module.deviceId, 14, 6);
+    //
     moduleManager.addOutput(module.deviceId, 21, 1);
     moduleManager.addOutput(module.deviceId, 22, 2);
 
@@ -117,12 +161,12 @@ void World::createModule(TcpConnection &connection, std::string deviceId) {
     // actionManager.addAction(InputMessage_button_pressed_tag, module.deviceId, 6, "Move.Right.Start");
     // actionManager.addAction(InputMessage_button_released_tag, module.deviceId, 6, "Move.Right.Stop");
 
-    // actionManager.addAction(weckest_hardware_InputMessage_button_pressed_tag, module.deviceId, 3, "Switch.Attack");
-    // actionManager.addAction(weckest_hardware_InputMessage_button_pressed_tag, module.deviceId, 4, "Switch.Heal");
-    // actionManager.addAction(weckest_hardware_InputMessage_button_pressed_tag, module.deviceId, 5, "Block");
+    // actionManager.addAction(InputMessage_button_pressed_tag, module.deviceId, 3, "Switch.Attack");
+    // actionManager.addAction(InputMessage_button_pressed_tag, module.deviceId, 4, "Switch.Heal");
+    // actionManager.addAction(InputMessage_button_pressed_tag, module.deviceId, 5, "Block");
     // actionManager.addAction(InputMessage_button_pressed_tag, module.deviceId, 2, HEAL);
 
-    actionManager.switchCurrentContext("base");
+    // actionManager.switchCurrentContext("base");
 
 
     //Context Switching
@@ -157,7 +201,7 @@ void World::createModule(TcpConnection &connection, std::string deviceId) {
 
     //Menu Room Events
     setupMenuInputs(module);
-    actionManager.switchCurrentContext("menu");
+    // actionManager.switchCurrentContext("menu");
 
     //Entity Spawning Room Events
     // roomEventManager.addRoomEvent("Spawn Enemy", {"Spawn.Enemy"}, {
@@ -245,8 +289,8 @@ void World::createModule(TcpConnection &connection, std::string deviceId) {
 
 void World::removeModule(TcpConnection &connection, std::string deviceId) {
     for (auto& e : entities) {
-        if (e->hasComponent<Module>()) {
-            auto& module = e->getComponent<Module>();
+        if (e->hasComponent<ModuleComponent>()) {
+            auto& module = e->getComponent<ModuleComponent>();
             if (module.deviceId == deviceId) {
                 e->destroy();
             }
@@ -254,7 +298,7 @@ void World::removeModule(TcpConnection &connection, std::string deviceId) {
     }
 }
 
-void World::setupMenuInputs(Module &module) {
+void World::setupMenuInputs(ModuleComponent &module) {
 
     // actionManager.addActionContext({"menu", {
     //     {weckest_hardware_InputMessage_button_pressed_tag, module.deviceId, 3, "Menu.Attack"},
@@ -320,7 +364,7 @@ void World::setupMenuInputs(Module &module) {
 
 }
 
-void World::setupBattleAttackInputs(Module& module) {
+void World::setupBattleAttackInputs(ModuleComponent& module) {
     // actionManager.addActionContext({"combat", {
     //     {weckest_hardware_InputMessage_button_pressed_tag, module.deviceId, 3, "Combat.Attack.Normal"},
     //     {weckest_hardware_InputMessage_button_pressed_tag, module.deviceId, 4, "Combat.Attack.Large"},
@@ -344,7 +388,7 @@ void World::setupBattleAttackInputs(Module& module) {
     // });
 }
 
-void World::setupBattleHealInputs(Module &module) {
+void World::setupBattleHealInputs(ModuleComponent &module) {
     // InputActionContext inputActionContext;
     // inputActionContext.set_name("heal");
     // auto healp1 = inputActionContext.add_actions();

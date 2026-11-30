@@ -10,6 +10,7 @@
 struct ModuleConfig {
     std::unordered_map<int, int> inputs{};
     std::unordered_map<int, int> outputs{};
+    int clientSocket{};
 };
 
 
@@ -22,6 +23,8 @@ public:
 
     void addInput(std::string deviceId, int pinId, int inputId);
     void addOutput(std::string deviceId, int pinId, int outputId);
+
+    void addClientSocket(std::string deviceId, int clientSocket);
 
     ModuleConfig* getModuleConfig(std::string deviceId);
 };

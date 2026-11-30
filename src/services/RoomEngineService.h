@@ -10,16 +10,9 @@
 
 #include <grpcpp/grpcpp.h>
 #include "roomengine.grpc.pb.h"
+#include "utils/ProtoAlias.h"
 
 class World;
-
-using GameSystems = weckest::game::GameSystems;
-using Name = weckest::game::Name;
-using System = weckest::game::System;
-using Empty = weckest::game::Empty;
-using RoomEvents = weckest::game::RoomEvents;
-using RoomEvent = weckest::game::RoomEvent;
-using Actions = weckest::game::Actions;
 
 
 class RoomEngineService final : public weckest::game::RoomEngineService::Service {
@@ -65,7 +58,21 @@ public:
         const Name *request,
         Empty *response) override;
 
+    grpc::Status UpdateModule(
+        grpc::ServerContext *context,
+        const Module *request,
+        Empty *response) override;
+
+    grpc::Status UpdateInputActionContext(
+        grpc::ServerContext *context,
+        const InputActionContext *request,
+        Empty *response) override;
+
+    grpc::Status SwithcInputActionContext(
+        grpc::ServerContext *context,
+        const InputActionContext *request,
+        Empty *response) override;
 };
 
 
-#endif //ROOMENGINE_ROOMENGINESERVICE_H
+#endif //ROOMENGINE_ROOMENGINESER

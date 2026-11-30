@@ -11,12 +11,14 @@ ActionManager::ActionManager(World &world) : world(world) {}
 
 void ActionManager::handleAction(const ModuleMessage &message) {
     for (auto& ia : currentInputActionContext->actions()) {
-        // std::cout << message.device_id << ", " << ia.deviceId << std::endl;
-        // std::cout << message.which_payload << ", " << ia.inputType << std::endl;
-        // std::cout << message.payload.input_message.inputId << ", " << ia.inputId << std::endl;
-        if (message.device_id == ia.deviceid()) {
+        // std::cout << message.device_id << ", " << ia.module().deviceid() << std::endl;
+        // std::cout << message.which_payload << ", " << ia.inputevent() << std::endl;
+        // std::cout << message.payload.input_message.inputId << ", " << ia.inputid() << std::endl;
+        if (message.device_id == ia.module().deviceid()) {
             if (message.which_payload == ModuleMessage_input_message_tag) {
-                if (message.payload.input_message.which_input == ia.inputevent()) {
+                //should probably find a way to clean this up...
+                if ((message.payload.input_message.which_input == InputMessage_button_pressed_tag && ia.inputevent() == weckest::game::BUTTON_PRESSED) ||
+                    (message.payload.input_message.which_input == InputMessage_button_released_tag && ia.inputevent() == weckest::game::BUTTON_RELEASED)) {
                     if (message.payload.input_message.inputId == ia.inputid()) {
                         Action action;
                         action.CopyFrom(ia.action());
@@ -44,13 +46,31 @@ void ActionManager::handleAction(const ModuleMessage &message) {
 //     }
 // }
 
-void ActionManager::addActionContext(InputActionContext inputActioContext) {
-    inputActionContexts.emplace_back(inputActioContext);
+void ActionManager::addActionContext(InputActionContext* inputActionContext) {
+    std::cout << "Adding Action Context: " << inputActionContext->name() << " " << inputActionContext->actions_size() << std::endl;
+    inputActionContexts.emplace_back(*inputActionContext);
+    std::cout << "& " << &inputActionContexts.back() << std::endl;
+    if (!currentInputActionContext) {
+        std::cout << "Switching" << std::endl;
+        switchCurrentContext(inputActionContext->name());
+    }
+}
+
+void ActionManager::updateActionContext(const InputActionContext *inputActionContext) {
+
+    auto& actionContext = inputActionContexts.back();
+    for (auto& ia : inputActionContexts) {
+        if (ia.id() == inputActionContext->id()) {
+            actionContext.CopyFrom(*inputActionContext);
+            std::cout << "Updating Action Context: " << actionContext.name() << " " << actionContext.actions_size() << std::endl;
+        }
+    }
 }
 
 void ActionManager::switchCurrentContext(std::string contextName) {
     for (auto& ia : inputActionContexts) {
         if (ia.name() == contextName) {
+            std::cout << "Switching Context to: " << contextName << std::endl;
             currentInputActionContext = &ia;
             return;
         }
@@ -62,12 +82,12 @@ InputActionContext * ActionManager::getCurrentContext() {
     return currentInputActionContext;
 }
 
-std::vector<InputActionContext> & ActionManager::getInputActionContexts() {
+std::deque<InputActionContext> & ActionManager::getInputActionContexts() {
     return inputActionContexts;
 }
 
 Action * ActionManager::getAction(Action *requirement) {
-    for (auto ia : inputActionContexts) {
+    for (auto& ia : inputActionContexts) {
         for (auto action : ia.actions()) {
             if (requirement->name() == action.action().name()) {
                 return action.mutable_action();

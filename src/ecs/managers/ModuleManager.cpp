@@ -12,6 +12,10 @@ void ModuleManager::addOutput(std::string deviceId, int pinId, int outputId) {
     modules[deviceId].outputs[pinId] = outputId;
 }
 
+void ModuleManager::addClientSocket(std::string deviceId, int clientSocket) {
+    modules[deviceId].clientSocket = clientSocket;
+}
+
 ModuleConfig * ModuleManager::getModuleConfig(std::string deviceId) {
     const auto it = modules.find(deviceId);
 

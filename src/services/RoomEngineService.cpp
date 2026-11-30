@@ -5,6 +5,9 @@
 #include "RoomEngineService.h"
 
 #include "ecs/World.h"
+#include "engine/RoomEngine.h"
+
+extern RoomEngine* g_engine;
 
 void RoomEngineService::start() {
     const std::string address = "0.0.0.0:5003";
@@ -85,12 +88,10 @@ grpc::Status RoomEngineService::GetActions(grpc::ServerContext *context, const E
     std::cout << "Getting actions" << std::endl;
 
     auto actions = world.getActionManager().getInputActionContexts();
-    for (auto context : actions) {
-        auto inputContext = response->add_inputcontexts();
-        inputContext->set_name(context.name());
+    for (auto& context : actions) {
 
         for (auto action : context.actions()) {
-            auto a = inputContext->add_actions();
+            auto a = response->add_actions();
             a->CopyFrom(action);
         }
     }
@@ -211,6 +212,37 @@ grpc::Status RoomEngineService::RemoveRoomEvent(grpc::ServerContext *context, co
             world.getRoomEventManager().getRoomEvents().erase(front);
         }
     }
+
+    return grpc::Status::OK;
+}
+
+grpc::Status RoomEngineService::UpdateModule(grpc::ServerContext *context, const Module *request, Empty *response) {
+    ModuleConfig* config = world.getModuleManager().getModuleConfig(request->deviceid());
+
+    if (config) {
+        config->inputs.clear();
+        for (auto input : request->mappings()) {
+            config->inputs.insert_or_assign(input.pinid(), input.inputid());
+        }
+
+        g_engine->getTcpServer().GetModuleService()->SendModuleSetup(request->deviceid(), config->clientSocket);
+    }
+
+    return grpc::Status::OK;
+}
+
+grpc::Status RoomEngineService::UpdateInputActionContext(grpc::ServerContext *context,
+    const InputActionContext *request, Empty *response) {
+
+    world.getActionManager().updateActionContext(request);
+
+    return grpc::Status::OK;
+}
+
+grpc::Status RoomEngineService::SwithcInputActionContext(grpc::ServerContext *context,
+    const InputActionContext *request, Empty *response) {
+
+    world.getActionManager().switchCurrentContext(request->name());
 
     return grpc::Status::OK;
 }

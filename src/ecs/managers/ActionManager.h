@@ -13,8 +13,8 @@
 class World;
 
 class ActionManager {
-    std::vector<InputActionContext> inputActionContexts;
-    InputActionContext* currentInputActionContext;
+    std::deque<InputActionContext> inputActionContexts;
+    InputActionContext* currentInputActionContext = nullptr;
     World& world;
 
 public:
@@ -23,13 +23,15 @@ public:
 
     // void addAction(pb_size_t messageType, const std::string &deviceId, int inputId, std::string actionType, std::string contextName = "base");
 
-    void addActionContext(InputActionContext inputActioContext);
+    void addActionContext(InputActionContext* inputActionContext);
+
+    void updateActionContext(const InputActionContext* inputActionContext);
 
     void switchCurrentContext(std::string contextName);
 
     InputActionContext* getCurrentContext();
 
-    std::vector<InputActionContext>& getInputActionContexts();
+    std::deque<InputActionContext>& getInputActionContexts();
 
     Action* getAction(Action* requirement);
 };

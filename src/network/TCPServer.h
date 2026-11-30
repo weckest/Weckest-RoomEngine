@@ -45,6 +45,10 @@ public:
         const ModuleMessage& message
     ) override;
 
+    ModuleService* GetModuleService() {
+        return &moduleService;
+    }
+
 private:
     bool SetupServerSocket();
 
