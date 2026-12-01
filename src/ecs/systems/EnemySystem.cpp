@@ -38,4 +38,15 @@ EnemySystem::EnemySystem(World &world) {
 
             return 1;
         });
+
+    world.getSystemManager().addOperation("enemy.get",
+        [](ActionContext& context, World& world) {
+            for (auto& entity : world.getEntities()) {
+                if (entity->hasComponent<Enemy>() && entity->hasComponent<Tag>()) {
+                    context.setParameter("entity.tag", entity->getComponent<Tag>().tag);
+                    return 1;
+                }
+            }
+            return 1;
+        }, {}, {"entity.tag"});
 }

@@ -78,20 +78,37 @@ ListSystem::ListSystem(World &world) {
     world.getSystemManager().addOperation("list.select",
         [](ActionContext& context, World& world) {
             auto& entities = world.getEntities();
-
             for (auto& entity : entities) {
                 if (entity->hasComponent<List>()) {
                     auto& list = entity->getComponent<List>();
 
-                        std::visit([&context](auto& item) {
+                        std::visit([&context, &entity](auto& item) {
                             using T = std::decay_t<decltype(item)>;
 
                             if constexpr (std::is_same_v<T, Dungeon>) {
                                 context.setParameter<Dungeon>("selection", item);
+                                entity->deactivateComponent<List>();
+                                auto& dungeon = entity->addComponent<Dungeon>(item);
                             }
                         }, list.components[list.selectedIndex]);
                 }
             }
             return 1;
         }, {}, {"selection"});
+
+    world.getSystemManager().addOperation("list.remove",
+        [](ActionContext& context, World& world) {
+            for (auto& e : world.getEntities()) {
+                if (e->hasComponent<List>()) {
+                    e->destroy();
+
+                    capstone::render::RenderEvent renderEvent;
+                    renderEvent.set_type(capstone::render::RENDER_REMOVE_LIST);
+                    world.getRenderService().SendEvent(renderEvent);
+
+                    return 1;
+                }
+            }
+            return 1;
+        });
 }

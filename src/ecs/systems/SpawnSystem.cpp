@@ -55,6 +55,24 @@ SpawnSystem::SpawnSystem(World &world) {
 
             return 1;
         }, {"entity.tag"});
+
+    world.getSystemManager().addOperation("delete.entity",
+        [](ActionContext& context, World& world) {
+            if (!context.hasParameter("entity.tag")) return -1;
+
+
+            for (auto& entity : world.getEntities()) {
+                if (entity->hasComponent<Tag>()) {
+                    auto& tag = entity->getComponent<Tag>();
+                    if (tag.tag == *context.getParameter<std::string>("entity.tag")) {
+                        entity->destroy();
+                    }
+                }
+            }
+
+
+            return 1;
+        }, {"entity.tag"});
 }
 
 int SpawnSystem::generateRandomNumber(std::mt19937 &gen, int min, int max) const {

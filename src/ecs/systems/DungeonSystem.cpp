@@ -27,6 +27,7 @@ DungeonSystem::DungeonSystem(World &world) {
             auto& list = listEntity.addComponent<List>();
 
             for (auto& dungeon : dungeons.dungeons()) {
+                std::cout << dungeon.loottable().levels().size() << std::endl;
                 list.components.push_back(dungeon);
             }
             list.selectedIndex = 0;

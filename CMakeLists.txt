@@ -222,6 +222,10 @@ add_executable(RoomEngine
 		src/ecs/systems/TestSystem.cpp
 		src/ecs/systems/ListSystem.cpp
 		src/ecs/systems/DungeonSystem.cpp
+		src/ecs/systems/LootSystem.cpp
+		src/ecs/systems/PlayerSystem.cpp
+		src/ecs/systems/CameraSystem.cpp
+		src/ecs/systems/InventorySystem.cpp
 )
 
 add_dependencies(RoomEngine generate_proto)

@@ -98,27 +98,6 @@ void World::createModule(TcpConnection &connection, std::string deviceId) {
     auto& hardware = p.addComponent<Hardware>();
     hardware.lights.push_back({1, false});
 
-    auto& list = p.addComponent<List>();
-    Dungeon dungeon{};
-    Enemy enemy1{};
-    enemy1.set_name("Billy");
-    dungeon.set_name("Dungeon 1");
-    dungeon.mutable_enemy()->set_name(enemy1.name());
-    Dungeon dungeon2{};
-    Enemy enemy2{};
-    enemy2.set_name("Steve");
-    dungeon2.set_name("Dungeon 2");
-    dungeon2.mutable_enemy()->set_name(enemy2.name());
-    Dungeon dungeon3{};
-    Enemy enemy3{};
-    enemy3.set_name("Guy");
-    dungeon3.set_name("Dungeon 3");
-    dungeon3.mutable_enemy()->set_name(enemy3.name());
-    list.components.push_back(dungeon);
-    list.components.push_back(dungeon2);
-    list.components.push_back(dungeon3);
-    list.selectedIndex = 1;
-
     this->setPlayer(&p);
 
     auto& pHealth = p.addComponent<Health>(100.0f, 15.0f);

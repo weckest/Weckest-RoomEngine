@@ -21,5 +21,13 @@ using Module = weckest::game::Module;
 using Dungeon = weckest::game::Dungeon;
 using Dungeons = weckest::game::Dungeons;
 using Enemy = weckest::game::Enemy;
+using LootTable = weckest::game::LootTable;
+using RarityLevel = weckest::game::RarityLevel;
+using Items = weckest::game::Items;
+using Item = weckest::game::Item;
+using PlayerItemsRequest = weckest::game::PlayerItemsRequest;
+using Id = weckest::game::Id;
+using Inventory = weckest::game::Inventory;
+
 
 #endif //ROOMENGINE_PROTOALIAS_H

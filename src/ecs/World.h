@@ -19,15 +19,19 @@
 #include "services/RoomEngineService.h"
 #include "services/visuals/RenderServiceClient.h"
 #include "systems/BlockSystem.h"
+#include "systems/CameraSystem.h"
 #include "systems/ColorSystem.h"
 #include "systems/CombatSystem.h"
 #include "systems/ContextSystem.h"
 #include "systems/DungeonSystem.h"
 #include "systems/EnemySystem.h"
 #include "systems/HealthSystem.h"
+#include "systems/InventorySystem.h"
 #include "systems/LightSystem.h"
 #include "systems/ListSystem.h"
+#include "systems/LootSystem.h"
 #include "systems/MovementSystem.h"
+#include "systems/PlayerSystem.h"
 #include "systems/RenderSystem.h"
 #include "systems/RoomEventCooldownSystem.h"
 #include "systems/RoomEventSystem.h"
@@ -72,6 +76,10 @@ class World {
     TestSystem testSystem{*this};
     ListSystem listSystem{*this};
     DungeonSystem dungeonSystem{*this};
+    LootSystem lootSystem{*this};
+    PlayerSystem playerSystem{*this};
+    CameraSystem cameraSystem{*this};
+    InventorySystem inventorySystem{*this};
 
 public:
     World(TcpServer& tcpServer);
